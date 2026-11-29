@@ -147,6 +147,19 @@ for seed in range(FIRST, FIRST + SEEDS):
         s[0] += 1; s[1] += c.seconds; s[2] += c.unparsed
     if LIVE:
         print(f"  seed {seed}: {g.repair_pct}% ({g.fixed}/{g.problems} fixed, {g.broken} broken, dup {g.dup_kept}, junk {g.junk_kept}) {secs[-1]:.0f}s", flush=True)
+    if os.environ.get("DETAIL") == "1":
+        # every cell that came out wrong: column, what the messy file had, what we wrote, what was right
+        out_by_id = {}
+        for r in cleaned:
+            out_by_id.setdefault(str(r.get("id", "")).strip(), []).append(r)
+        for gid, gr in gold.items():
+            got = out_by_id.get(gid, [])
+            if len(got) != 1:
+                print(f"    {gid}: {len(got)} copies kept" + (f" (categories {[c.get('category') for c in got]})" if got else ""))
+                continue
+            for c in ("date", "vendor", "amount", "category", "note"):
+                if str(got[0].get(c, "")) != gr[c]:
+                    print(f"    {c:8} {first[gid][c]!r} -> {got[0].get(c)!r}  want {gr[c]!r}")
 print(f"{team.name} {'LIVE' if LIVE else f'noise={NOISE}'} seeds={SEEDS}: net repair mean {statistics.mean(scores):.1f}% min {min(scores)} max {max(scores)}, requests/fight {statistics.mean(reqs):.0f}, seconds/fight {statistics.mean(secs):.0f}")
 print("  totals over all seeds:", agg)
 print("  per column repair mean:", {c: round(statistics.mean(v), 1) for c, v in cols.items()})
