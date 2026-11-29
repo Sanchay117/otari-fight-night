@@ -108,12 +108,21 @@ def live_chat(model, messages, max_tokens):
     r.raise_for_status()
     d = r.json()
     u = d.get("usage", {})
+    LAST["reply"] = d["choices"][0]["message"]["content"] or ""
     return ChatResult(d["choices"][0]["message"]["content"] or "", u.get("prompt_tokens", 0), u.get("completion_tokens", 0), time.perf_counter() - t0, None, provider="ollama")
 
 
 import os  # noqa: E402
 LIVE = os.environ.get("LIVE") == "1"
+DETAIL = os.environ.get("DETAIL", "1" if LIVE else "0") == "1"  # on by default for real-model runs
+LAST = {"reply": ""}
 chat = live_chat if LIVE else fake_chat
+
+
+def on_call(c, calls):
+    calls.append(c)
+    if DETAIL and LIVE and c.unparsed:
+        print(f"    {c.stage}: {c.unparsed} of {c.rows_in} rows unusable; reply was {LAST['reply'][:300]!r}")
 FIRST = int(os.environ.get("FIRST_SEED", "1"))
 sample = read_csv(repo / "data" / "sample.csv")
 scores, reqs, secs = [], [], []
@@ -123,7 +132,7 @@ for seed in range(FIRST, FIRST + SEEDS):
     golden = make_golden(50, random.Random(seed))
     messy = corrupt(golden, random.Random(seed + 1), "medium")
     calls = []
-    cleaned, _ = run_team(team, [dict(r) for r in messy], sample, chat, calls.append)
+    cleaned, _ = run_team(team, [dict(r) for r in messy], sample, chat, lambda c: on_call(c, calls))
     g = grade(golden, messy, cleaned)
     scores.append(g.repair_pct)
     reqs.append(len(calls))
@@ -147,11 +156,13 @@ for seed in range(FIRST, FIRST + SEEDS):
         s[0] += 1; s[1] += c.seconds; s[2] += c.unparsed
     if LIVE:
         print(f"  seed {seed}: {g.repair_pct}% ({g.fixed}/{g.problems} fixed, {g.broken} broken, dup {g.dup_kept}, junk {g.junk_kept}) {secs[-1]:.0f}s", flush=True)
-    if os.environ.get("DETAIL") == "1":
+    if DETAIL:
         # every cell that came out wrong: column, what the messy file had, what we wrote, what was right
         out_by_id = {}
         for r in cleaned:
             out_by_id.setdefault(str(r.get("id", "")).strip(), []).append(r)
+        for r in out_by_id.get("", []):
+            print(f"    junk kept: {[r.get(c) for c in ('date', 'vendor', 'amount', 'category', 'note')]}")
         for gid, gr in gold.items():
             got = out_by_id.get(gid, [])
             if len(got) != 1:

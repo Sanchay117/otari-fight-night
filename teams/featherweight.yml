@@ -1,7 +1,6 @@
 # column-lock: one small model, one job per stage, and no stage can touch a column it does not own.
 #
-# 1. Junk never reaches a model's judgement: a route on the empty id sends it to a stage that drops it,
-#    one row per request so a model cannot answer two junk rows with one "drop".
+# 1. Junk never reaches a model's judgement: a route on the empty id sends it to a stage that drops it.
 # 2. Vendor is fixed first. Then a route on the fixed vendor puts every copy of a duplicated row in a
 #    bucket of two or three rows, where the model marks every copy and plain code keeps one.
 #    (The kit applies the first answer for an id to all its copies, so "drop the second copy" never works.)
@@ -19,7 +18,7 @@ stages:
   - name: junk
     type: map
     model: qwen2.5:1.5b
-    batch: 1
+    batch: 10
     prompt: ../prompts/junk.md
 
   - name: vendor
