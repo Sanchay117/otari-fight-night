@@ -1,0 +1,116 @@
+# column-lock: one small model, one job per stage, and no stage can touch a column it does not own.
+#
+# 1. Junk never reaches a model's judgement: a route on the empty id sends it to a stage that drops it.
+# 2. Each column gets its own single-model `vote` stage. A vote writes back only its column, so a
+#    model that garbles the rest of a row cannot break a clean cell. Amount runs before category,
+#    because a swapped row keeps its number in the category column until amount takes it back.
+# 3. Duplicates share an id but land far apart in the shuffled file. Routing by the cleaned
+#    category puts every copy in the same small batch, where the model can see both.
+name: column-lock-1.5b
+stages:
+  - name: route_junk
+    type: route
+    by: id
+    to:
+      "": junk
+
+  - name: junk
+    type: map
+    model: qwen2.5:1.5b
+    batch: 10
+    prompt: ../prompts/junk.md
+
+  - name: vendor
+    type: vote
+    models: [qwen2.5:1.5b]
+    column: vendor
+    batch: 8
+    prompt: ../prompts/vendor.md
+
+  - name: amount
+    type: vote
+    models: [qwen2.5:1.5b]
+    column: amount
+    batch: 8
+    prompt: ../prompts/amount.md
+
+  - name: category
+    type: vote
+    models: [qwen2.5:1.5b]
+    column: category
+    batch: 8
+    prompt: ../prompts/category.lookup.md
+
+  - name: date
+    type: vote
+    models: [qwen2.5:1.5b]
+    column: date
+    batch: 8
+    prompt: ../prompts/date.md
+
+  - name: note
+    type: vote
+    models: [qwen2.5:1.5b]
+    column: note
+    batch: 8
+    prompt: ../prompts/note.md
+
+  - name: route_dups
+    type: route
+    by: category
+    to:
+      groceries: dups_groceries
+      dining: dups_dining
+      transport: dups_transport
+      utilities: dups_utilities
+      rent: dups_rent
+      entertainment: dups_entertainment
+      health: dups_health
+      office: dups_office
+      "*": dups_other
+
+  - name: dups_groceries
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_dining
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_transport
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_utilities
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_rent
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_entertainment
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_health
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_office
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
+  - name: dups_other
+    type: map
+    model: qwen2.5:1.5b
+    batch: 20
+    prompt: ../prompts/dedup.md
