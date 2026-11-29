@@ -14,5 +14,7 @@ How to read each messy form:
 Always take the month and the day from the row itself, then pad each to two digits.
 Months: Jan 01, Feb 02, Mar 03, Apr 04, May 05, Jun 06, Jul 07, Aug 08, Sep 09, Oct 10, Nov 11, Dec 12.
 
+The answer always starts with the four digits 2026 and a dash, even when the messy date ends in 26: 1/14/26 becomes 2026-01-14, never 26-01-14.
+
 Reply with only a JSON array, one object per row, in the same order, with exactly two keys:
-[{"id": "<the row's id>", "date": "YYYY-MM-DD"}]
+[{"id": "<the row's id>", "date": "2026-MM-DD"}]

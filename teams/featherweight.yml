@@ -1,12 +1,17 @@
-# column-lock: one small model, one job per stage, and no stage can touch a column it does not own.
+# column-lock: one small model, one job per stage, no stage can touch a column it does not own,
+# and plain code decides which rows need a second look.
 #
 # 1. Junk never reaches a model's judgement: a route on the empty id sends it to a stage that drops it.
-# 2. Vendor is fixed first. Then a route on the fixed vendor puts every copy of a duplicated row in a
-#    bucket of two or three rows, where the model marks every copy and plain code keeps one.
-#    (The kit applies the first answer for an id to all its copies, so "drop the second copy" never works.)
-# 3. Each other column gets its own single-model `vote` stage. A vote writes back only its column, so a
-#    model that garbles the rest of a row cannot break a clean cell. Amount runs before category,
-#    because a swapped row keeps its number in the category column until amount takes it back.
+# 2. Each column gets its own single-model `vote` stage. A vote writes back only its column, so a model
+#    that garbles the rest of a row cannot break a clean cell. Amount runs before category, because a
+#    swapped row keeps its number in the category column until amount takes it back.
+# 3. A route is an exact check with no model in it. After the vendor vote, a vendor that is exactly one of
+#    the 31 names goes to its own small duplicate bucket; anything else goes to vendor_rescue, whose
+#    prompt can say "this vendor is wrong" (the 3B otherwise tends to copy ALL CAPS back unchanged).
+#    After the category vote, a category that is still a known synonym or blank goes to category_rescue.
+# 4. Duplicates share an id. In a bucket of one vendor's rows the model marks every copy; plain code
+#    keeps one. (The kit applies the first answer for an id to all its copies, so "drop the second copy"
+#    never works.)
 name: column-lock-1.5b
 stages:
   - name: route_junk
@@ -28,7 +33,7 @@ stages:
     batch: 5
     prompt: ../prompts/vendor.md
 
-  - name: route_dups
+  - name: route_vendor
     type: route
     by: vendor
     to:
@@ -63,7 +68,7 @@ stages:
       "Desk Depot": dups_desk_depot
       "Print Hub": dups_print_hub
       "Cable Depot": dups_cable_depot
-      "*": dups_other
+      "*": vendor_rescue
 
   - name: amount
     type: vote
@@ -79,6 +84,51 @@ stages:
     batch: 8
     prompt: ../prompts/category.lookup.md
 
+  - name: route_category
+    type: route
+    by: category
+    to:
+      "Groceries": category_rescue
+      "GROCERY": category_rescue
+      "food shopping": category_rescue
+      "supermarket": category_rescue
+      "Dining": category_rescue
+      "restaurants": category_rescue
+      "Food & Dining": category_rescue
+      "eating out": category_rescue
+      "Transport": category_rescue
+      "transportation": category_rescue
+      "Travel": category_rescue
+      "commute": category_rescue
+      "Utilities": category_rescue
+      "bills": category_rescue
+      "UTILITY": category_rescue
+      "power/water": category_rescue
+      "Rent": category_rescue
+      "housing": category_rescue
+      "RENT": category_rescue
+      "apartment": category_rescue
+      "Entertainment": category_rescue
+      "fun": category_rescue
+      "leisure": category_rescue
+      "Movies & Music": category_rescue
+      "Health": category_rescue
+      "medical": category_rescue
+      "Healthcare": category_rescue
+      "pharmacy": category_rescue
+      "Office": category_rescue
+      "office supplies": category_rescue
+      "work": category_rescue
+      "Supplies": category_rescue
+      "grocery": category_rescue
+      "food & dining": category_rescue
+      "travel": category_rescue
+      "utility": category_rescue
+      "movies & music": category_rescue
+      "healthcare": category_rescue
+      "supplies": category_rescue
+      "": category_rescue
+
   - name: date
     type: vote
     models: [qwen2.5:1.5b]
@@ -93,7 +143,19 @@ stages:
     batch: 8
     prompt: ../prompts/note.md
 
-  # one duplicate check per vendor bucket (run by route_dups, in its place in the flow)
+  # second looks, run by the routes above in their place in the flow
+  - name: vendor_rescue
+    type: map
+    model: qwen2.5:1.5b
+    batch: 10
+    prompt: ../prompts/vendor_rescue.md
+  - name: category_rescue
+    type: vote
+    models: [qwen2.5:1.5b]
+    column: category
+    batch: 8
+    prompt: ../prompts/category_rescue.md
+  # one duplicate check per vendor bucket
   - name: dups_whole_harvest_market
     type: map
     model: qwen2.5:1.5b
@@ -245,11 +307,6 @@ stages:
     batch: 20
     prompt: ../prompts/dedup.md
   - name: dups_cable_depot
-    type: map
-    model: qwen2.5:1.5b
-    batch: 20
-    prompt: ../prompts/dedup.md
-  - name: dups_other
     type: map
     model: qwen2.5:1.5b
     batch: 20

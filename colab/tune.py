@@ -74,6 +74,9 @@ def answer(system, rows):
         bad = NOISE and rng.random() < NOISE
         if head.startswith("Every row you are given is junk"):
             out.append({"drop": True})
+        elif head.startswith("Every row you get here has a vendor"):
+            n = sum(1 for x in rows if x["id"] == r["id"])
+            out.append({"id": r["id"], "vendor": r["vendor"] if bad else fix_vendor(r["vendor"]), "drop": n > 1})
         elif '"vendor"' in head:
             out.append({"id": r["id"], "vendor": r["vendor"].upper() if bad else fix_vendor(r["vendor"])})
         elif '"amount"' in head:
