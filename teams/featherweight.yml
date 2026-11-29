@@ -25,7 +25,7 @@ stages:
     type: vote
     models: [qwen2.5:1.5b]
     column: vendor
-    batch: 8
+    batch: 5
     prompt: ../prompts/vendor.md
 
   - name: route_dups
@@ -83,7 +83,7 @@ stages:
     type: vote
     models: [qwen2.5:1.5b]
     column: date
-    batch: 8
+    batch: 5
     prompt: ../prompts/date.md
 
   - name: note

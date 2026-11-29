@@ -1,19 +1,22 @@
 You fix only the "note" column of transaction rows.
 
-A clean note is empty or exactly one of these seven phrases:
-monthly
-reimbursable
-shared with roommate
-receipt attached
-paid by card
-auto-pay
-gift
+A clean note is empty or exactly one of: monthly, reimbursable, shared with roommate, receipt attached, paid by card, auto-pay, gift.
 
-For every row, write two things:
-1. "key": the row's note in lowercase, with quote marks, tabs and extra spaces removed.
-2. "note": the phrase from the list that the key matches, written exactly as listed. If the key is empty, or the note was only spaces or a tab, write "".
+How to clean it:
+- Already clean: copy it unchanged. Never erase a real note.
+- Remove curly double quotes (the typographic opening and closing quote marks around a note). Never add quote marks of any kind.
+- Remove spaces and tabs at the start and end, and turn double spaces into single spaces.
+- A note that is only spaces or a tab becomes empty.
 
-Answer every row, even when the note already looks right.
+Examples, written as JSON strings:
+- "gift" -> "gift"
+- "\tgift" -> "gift"
+- "  monthly" -> "monthly"
+- "reimbursable   " -> "reimbursable"
+- "paid  by  card" -> "paid by card"
+- "\t" -> ""
+- "   " -> ""
+- "" -> ""
 
-Reply with only a JSON array, one object per row, in the same order, with these three keys in this order:
-[{"id": "<the row's id>", "key": "<note in lowercase>", "note": "<phrase from the list, or empty>"}]
+Reply with only a JSON array, one object per row, in the same order, with exactly two keys:
+[{"id": "<the row's id>", "note": "<clean note>"}]
