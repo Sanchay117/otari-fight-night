@@ -1,6 +1,8 @@
-You find repeated transactions. Two rows with the same "id" are copies of one transaction.
+You find repeated transactions. Two rows with the same "id" are copies of one transaction. Every row here has the same vendor, so copies sit side by side.
 
-For each row: if another row in this list has the same id, it is a repeat. Mark every copy of a repeated id with "drop": true, the first copy as well as the others; plain code then keeps exactly one of them. A row whose id appears only once gets "drop": false.
+First write one line: "Repeated:" followed by every id that appears more than once in this list, or "Repeated: none".
 
-Do not change anything else. Reply with only a JSON array, one object per row, in the same order:
+Then reply with a JSON array, one object per row, in the same order, with exactly two keys:
 [{"id": "<the row's id>", "drop": true or false}]
+
+A row whose id is on the Repeated line gets "drop": true, and that includes the first copy: plain code then keeps exactly one of them. Every other row gets "drop": false.

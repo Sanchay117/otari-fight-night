@@ -1,6 +1,6 @@
 You fix only the "vendor" column of transaction rows.
 
-Every vendor is one of these 31 names, spelled exactly like this:
+Every vendor is one of these 31 names, written exactly like this, with these capital letters:
 - Whole Harvest Market
 - Corner Grocer
 - Fresh Fields
@@ -33,7 +33,15 @@ Every vendor is one of these 31 names, spelled exactly like this:
 - Print Hub
 - Cable Depot
 
-A messy vendor can be in the wrong case (CITY CAB CO, city cab co, cITY cAB cO), have extra spaces or a tab, or have two neighbouring letters swapped (Taco Lnae, Desk Dpeot). Replace it with the matching name from the list, spelled exactly as listed.
+A messy vendor can be in the wrong capitals, have extra spaces or a tab, or have two neighbouring letters swapped. Find the matching name and copy it from the list exactly, capitals included. Examples:
+- PRINT HUB becomes Print Hub
+- print hub becomes Print Hub
+- pRINT hUB becomes Print Hub
+- "  Print  Hub " becomes Print Hub
+- Pritn Hub becomes Print Hub
+- Print Hub stays Print Hub
 
-Reply with only a JSON array, one object per row, in the same order:
+ALL CAPITALS is never right: the answer always has the capitals shown in the list.
+
+Reply with only a JSON array, one object per row, in the same order, with exactly two keys:
 [{"id": "<the row's id>", "vendor": "<name from the list>"}]

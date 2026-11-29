@@ -1,18 +1,18 @@
 You fix only the "date" column of transaction rows.
 
-A clean date is YYYY-MM-DD. Every date is in 2026.
+A clean date is YYYY-MM-DD. The year is always 2026.
 
-The messy forms, and how to read them:
-- 2026-03-14 is already clean: keep it.
-- 03/14/2026 and 3/14/26 are month/day/year.
-- 14/3/2026 is day/month/year. It only appears when the first number is over 12.
-- 2026.03.14 is year.month.day.
-- 20260314 is year, month, day run together.
-- 14 Mar 2026 and March 14, 2026 use the month's name.
+How to read each messy form:
+- Already YYYY-MM-DD, like 2026-10-04: copy it unchanged.
+- Year first with dots, like 2026.12.01: year.month.day, so 2026-12-01.
+- Eight digits, like 20260209: year, month, day, so 2026-02-09.
+- A month name, like 15 Oct 2026 or June 3, 2026: 2026-10-15 and 2026-06-03.
+- Slashes, like A/B/2026 or A/B/26: look at the first number A.
+  - If A is 12 or less, A is the month and B is the day: 4/17/2026 is 2026-04-17, 11/5/26 is 2026-11-05.
+  - If A is over 12, A is the day and B is the month: 26/4/2026 is 2026-04-26, 19/11/2026 is 2026-11-19.
 
-In a date with slashes, the first number is the month, unless it is over 12: then it is the day.
+Always take the month and the day from the row itself, then pad each to two digits.
 Months: Jan 01, Feb 02, Mar 03, Apr 04, May 05, Jun 06, Jul 07, Aug 08, Sep 09, Oct 10, Nov 11, Dec 12.
-Pad the month and the day to two digits: 3/7/26 becomes 2026-03-07.
 
-Reply with only a JSON array, one object per row, in the same order:
+Reply with only a JSON array, one object per row, in the same order, with exactly two keys:
 [{"id": "<the row's id>", "date": "YYYY-MM-DD"}]
