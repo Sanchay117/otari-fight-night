@@ -41,7 +41,9 @@ Examples:
 - "Rapid  Rail" -> "Rapid Rail"
 - "Taco Lnae" -> "Taco Lane"
 
-Two rows with the same "id" are copies of one transaction: give every copy "drop": true, and plain code keeps one. Every other row gets "drop": false.
+Two rows with the same "id" are copies of one transaction. First write one line: "Repeated:" followed by every id that appears more than once in this list, or "Repeated: none".
 
-Reply with only a JSON array, one object per row, in the same order, with exactly three keys:
-[{"id": "<the row's id>", "vendor": "<name exactly as in the list>", "drop": false}]
+Then reply with a JSON array, one object per row, in the same order, with exactly three keys:
+[{"id": "<the row's id>", "vendor": "<name exactly as in the list>", "drop": true or false}]
+
+A row whose id is on the Repeated line gets "drop": true, and that includes the first copy: plain code then keeps exactly one of them. Every other row gets "drop": false.
