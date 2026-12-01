@@ -9,8 +9,6 @@
 #    the 31 names goes to its own small duplicate bucket; anything else goes to vendor_rescue, whose
 #    prompt can say "this vendor is wrong" (the 3B otherwise tends to copy ALL CAPS back unchanged).
 #    After the category vote, a category that is still a known synonym or blank goes to category_rescue.
-#    Before the note stage, a blank or whitespace-only note goes to note_blank, which can only write "",
-#    so the note stage only ever sees notes with words (it used to invent phrases for empty ones).
 # 4. Duplicates share an id. In a bucket of one vendor's rows the model marks every copy; plain code
 #    keeps one. (The kit applies the first answer for an id to all its copies, so "drop the second copy"
 #    never works.)
@@ -84,7 +82,7 @@ stages:
     models: [qwen2.5:1.5b]
     column: category
     batch: 8
-    prompt: ../prompts/category.synonym.md
+    prompt: ../prompts/category.lookup.md
 
   - name: route_category
     type: route
@@ -138,14 +136,14 @@ stages:
     batch: 5
     prompt: ../prompts/date.md
 
-  - name: route_note
-    type: route
-    by: note
-    to:
-      "": note_blank
-      "*": note
+  - name: note
+    type: vote
+    models: [qwen2.5:1.5b]
+    column: note
+    batch: 8
+    prompt: ../prompts/note.md
 
-  # stages run by the routes above, in their place in the flow
+  # second looks, run by the routes above in their place in the flow
   - name: vendor_rescue
     type: map
     model: qwen2.5:1.5b
@@ -157,18 +155,6 @@ stages:
     column: category
     batch: 8
     prompt: ../prompts/category_rescue.md
-  - name: note
-    type: vote
-    models: [qwen2.5:1.5b]
-    column: note
-    batch: 8
-    prompt: ../prompts/note.md
-  - name: note_blank
-    type: vote
-    models: [qwen2.5:1.5b]
-    column: note
-    batch: 20
-    prompt: ../prompts/note_blank.md
   # one duplicate check per vendor bucket
   - name: dups_whole_harvest_market
     type: map
