@@ -60,7 +60,7 @@ def team() -> str:
     out.append("  - name: route_vendor\n    type: route\n    by: vendor\n    to:\n")
     out += [f'      "{v}": dups_{slug(v)}\n' for v in VENDORS]
     out.append('      "*": vendor_rescue\n\n')
-    out.append(vote("amount", "amount", "amount") + "\n")
+    out.append(vote("amount", "amount", "amount", 5) + "\n")
     out.append(vote("category", "category", "category.lookup") + "\n")
     out.append("  - name: route_category\n    type: route\n    by: category\n    to:\n")
     out += [f'      "{c}": category_rescue\n' for c in NOT_CLEAN]

@@ -75,7 +75,7 @@ stages:
     type: vote
     models: [qwen2.5:3b]
     column: amount
-    batch: 8
+    batch: 5
     prompt: prompts/amount.md
 
   - name: category
