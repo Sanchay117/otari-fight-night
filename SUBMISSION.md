@@ -324,4 +324,11 @@ Two kinds of numbers, kept apart. **Tuning** comes from [colab/tune.py](colab/tu
 
 ## 4. Video
 
-> **TODO (entrant): link to the screen recording (up to 3 minutes, your own voice).**
+**[Column Lock Demo on YouTube](https://youtu.be/Z1V39Jxn8v4)** (2:31, a screen recording with my voice).
+
+It covers:
+- a fight running on Colab;
+- the seed 12345 card and its stage-by-stage table;
+- `team.yml` and why it's split this way;
+- the ablation table;
+- what didn't work.

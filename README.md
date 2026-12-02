@@ -2,7 +2,7 @@
 
 **Same model as the stock team, `qwen2.5:3b` (1.93 GB): 93.3% mean net repair over five seeds against the stock team's 45.2%, +48.0 points. It broke 3 clean cells in five fights; the stock team broke 66.**
 
-[Submission: team story, measurements and all cards](SUBMISSION.md) · [Video](SUBMISSION.md#4-video) · [team.yml](team.yml) · [Run it on Colab without Docker](colab/official_cards.ipynb)
+[Submission: team story, measurements and all cards](SUBMISSION.md) · [Video (2:31)](https://youtu.be/Z1V39Jxn8v4) · [team.yml](team.yml) · [Run it on Colab without Docker](colab/official_cards.ipynb)
 
 | Seed | column-lock | Stock | Delta | Clean cells broken (stock) |
 |---|---|---|---|---|
