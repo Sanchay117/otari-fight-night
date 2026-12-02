@@ -303,24 +303,17 @@ Two kinds of numbers, kept apart. **Tuning** comes from [colab/tune.py](colab/tu
 
 ## 3. Feedback (the friction log)
 
-> **TODO (entrant): answer these three in your own words before submitting, then delete this line and the notes.** The notes are the facts we hit, kept as reminders.
-
 **Where did setup or the fight slow you down or break?** Steps to reproduce if you can.
 
-- Notes: Windows 11 Home has no WSL2 or Docker out of the box, and the README doesn't say Docker Desktop needs WSL2 (an admin install plus a reboot).
-- Notes: Colab has no Docker. `make fight` assumes compose. Running Otari `v0.54.0` from source with SQLite worked, but `OLLAMA_URL_FROM_DOCKER` has to be set to `localhost`, and the card then reads "Otari unknown".
-- Notes: on a fresh Colab runtime, the kit's preflight ("Reply with the single word OK") timed out at 120 s while the model was still loading, and the fight stopped. Loading the model straight from Ollama first fixed it.
-- Notes: on Windows, prompt files are read with the system's default encoding (`read_text()` with no encoding in `fightnight/pipeline.py`). A UTF-8 prompt containing a curly quote crashes the fight with `UnicodeDecodeError`. Repro: put a curly quote in a prompt, then run on Windows.
-- Notes: "Use this template" makes a fresh single-commit repo, so the referee commit on the card isn't on `main` and `check-card` would flag it (from reading `integrity.py`). Cloning with history avoids it. Also, CRLF line endings on Windows change the referee hash.
-- Notes: the kit's fight log records counts but not the reply text, so finding out why rows came back "lost or garbled" meant logging replies ourselves.
+Windows 11 doesn't support Docker, so I had to run on a fresh Colab runtime. On a fresh runtime, the kit's preflight would time out at 120s while the model was still loading as well.
 
 **What did you look for in Otari (dashboard, logs, config) and not find?**
 
-- Notes: (your experience with the dashboard goes here)
+I saw the dashboard for the previous hackathon. I primarily looked at usage, spend caps (not sure if I found it, ngl) and billing.
 
 **Would you put Otari in front of your own local models after this? Why or why not?**
 
-- Notes: (your answer)
+Yes, because it's a centralized place where every model call goes through, it provides token, latency and request counts per key, and also the option to swap in hosted models is neat.
 
 ## 4. Video
 
