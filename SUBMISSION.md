@@ -230,11 +230,31 @@ Copies of a transaction share an id, but they land far apart in the shuffled fil
 - **By vendor**, right after the vendor fix. Copies whose vendor is now the same name end up in a bucket of one to four rows.
 - **By category**, after the category fix. A copy whose vendor the vote missed went to `vendor_rescue` instead of its twin's bucket, so the vendor pass never saw the pair. Once category is fixed, the pair meets again in the same category bucket.
 
-On tuning seeds 101–105, adding the category pass took duplicates kept from 6 to 2 (`colab/tune.py`, see below).
+On tuning seeds 101–105, adding the category pass took duplicates kept from 6 to 2 (`colab/tune.py`). On official cards it's 1 against 6 (ablations below).
 
 One detail from reading `pipeline.py`: within a batch, the kit applies the first answer for an id to every copy of that id. A prompt that marks only the second copy, as the stock prompt does, therefore keeps both. Ours marks every copy, and the kit keeps one.
 
-**Over-marking, stated plainly.** Our duplicate prompts ask for `drop: true` only on ids that repeat, but the 3B also marks some unique rows. The kit refuses a drop on a unique row and counts it, with no penalty. That happened 37–40 times per fight for us, and 37–50 times for the stock team, whose prompt over-marks too; that's how the stock team keeps 0 duplicates. The seed 12345 cards from before the category pass show 23–24 refused drops, so the second pass adds about 15. It costs nothing on the score by the referee's design, and we didn't tune for it: the prompts ask for the exact answer.
+**Over-marking, stated plainly.** Our duplicate prompts ask for `drop: true` only on ids that repeat, but the 3B also marks some unique rows. The kit refuses a drop on a unique row and counts it, with no penalty. That happened 37–40 times per fight for us, and 37–50 times for the stock team, whose prompt over-marks too; that's how the stock team keeps 0 duplicates. The ablation cards without the category pass show 17–25, so the second pass adds 12–21 of them. It costs nothing on the score by the referee's design, and we didn't tune for it: the prompts ask for the exact answer.
+
+### Does each idea change the result? Ablation cards
+
+To check, we built two more teams with the same script, each the submitted team with one idea taken out, and ran them as official fights on the same five seeds. The team files are in [teams/ablations/](teams/ablations), and the cards are in [cards/ablations/](cards/ablations). All ten pass `check-card`, and each card's team sha matches its committed file.
+
+| Seed | Submitted | Without the rescue routes | Without the category duplicate pass |
+|---|---|---|---|
+| 12345 | **95.1%** | 90.1% | 92.6% |
+| 20261120 | **87.5%** | 86.4% | 86.4% |
+| 20261128 | **97.1%** | 85.7% | 85.7% |
+| 4242 | **92.5%** | 88.2% | 91.4% |
+| 777 | **94.1%** | 87.1% | 88.2% |
+| **Mean** | **93.3%** | 87.5% (−5.8) | 88.9% (−4.4) |
+| Mean margin over stock, each on its own card | **+48.0** | +41.0 | +41.8 |
+| Duplicates kept, five fights | 1 | 0 | 6 |
+
+- **Without the rescue routes, net repair is lower on all five seeds.** The loss is in the two columns the routes check. Over five fights there were 49 wrong vendor or category cells, against 21 for the submitted team. Vendor repair falls from 83% to 62% on average, and on seed 20261128 from 100% to 47%. Without the routes, a vendor that matched none of the 31 names went to one plain duplicate bucket, and nothing told the model the value was wrong.
+- **Without the category duplicate pass, net repair is also lower on all five seeds**, and the team kept 6 duplicates instead of 1. Five of those six pairs had a copy whose vendor arrived misspelled or in capitals (`wellness cliinc`, `Clear Vision Opitcs`, `Pritn Hub`). After the vendor vote, such copies can take different paths, to a vendor bucket or to the rescue. The category pass is where they meet again. Not all of the −4.4 points comes from this pass, though. On seed 777, the vendor vote also broke two vendor cells, which the pass never touches. So read the 6-against-1 as this pass's effect, not the whole gap. It also costs 6–8 more requests and 2,600–4,400 more prompt tokens per fight.
+
+The ablations ran later on a different Colab runtime, a T4 with 13 GB of RAM. Request seconds are higher there for every team, stock included, so compare each team with the stock run on its own card.
 
 ### What each change did
 
@@ -261,7 +281,7 @@ Two kinds of numbers, kept apart. **Tuning** comes from [colab/tune.py](colab/tu
 - **Weights:** one 1.93 GB model, the same one the stock team uses, and nothing else. Net repair per GB was 45.3–50.3 (mean 48.3), against the stock team's 10.3–32.1 (mean 23.5).
 - **Time:** 78–85 request seconds per fight against the stock team's 66–81 on the same L4. That's 81 against 76 on average, about 7% more time for 48 more points.
 - **What it costs:** 78–83 small requests where stock sends 12–14, and about 2.5× the prompt tokens (about 47,000 against 18,500), because every vote resends its prompt with 5–8 rows. Completion tokens are about the same (7,300–7,700 against 6,500–8,000).
-- **Memory:** one 3B model, the same footprint as the stock team. We had no 16 GB machine, so every card is from a Colab L4 with 23 GB of GPU memory and 53 GB of RAM. We expect both teams to be slower on the 16 GB rerun machine; with the same model, the time ratio should hold.
+- **Memory:** one 3B model, the same footprint as the stock team. We had no 16 GB machine. The five submitted cards come from a Colab L4 (23 GB of GPU memory, 53 GB of RAM). The ten ablation cards, which use the same single model and fewer stages, ran on a T4 with 13 GB of RAM and 15 GB of GPU memory, a smaller machine than the rerun box. We expect both teams to be slower on the 16 GB rerun machine; with the same model, the time ratio should hold.
 
 ### Known gaps
 

@@ -20,6 +20,8 @@
 2. **Rescue routes, for copying.** A `route` is an exact match with no model in it. Vendor and category have a closed list of right answers (31 names, 8 words), so after their votes a route sends only the answers still off the list to a rescue stage, whose prompt can truthfully say "this is wrong, don't copy it back".
 3. **Duplicates in small buckets, twice.** First by vendor, then by category, so copies the vendor pass split up meet again. Junk rows are dropped by a route on their empty id, never by a model's judgement.
 
+**Each idea is measured.** Two ablation teams, each with one idea taken out, ran on the same five seeds. Without the rescue routes, net repair fell from 93.3% to 87.5%. Without the category duplicate pass, it fell to 88.9%, and 6 duplicates were kept instead of 1. Both were lower on every seed ([cards/ablations/](cards/ablations), [details](SUBMISSION.md#does-each-idea-change-the-result-ablation-cards)).
+
 The rest of this README is the starter kit's, unchanged.
 
 ---
