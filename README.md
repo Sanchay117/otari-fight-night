@@ -1,3 +1,29 @@
+# column-lock: an Otari Fight Night entry
+
+**One 1.93 GB local model. Each column gets its own stage, plain code checks every answer, and only the wrong ones go back for a second look.**
+
+[Submission, team story and all five cards](SUBMISSION.md) · [Video](SUBMISSION.md#4-video) · [team.yml](team.yml) · [Run it on Colab without Docker](colab/official_cards.ipynb)
+
+| Seed | column-lock | Stock | Delta | Clean cells broken |
+|---|---|---|---|---|
+| 12345 | **95.1%** | 19.8% | +75.3 | 0 |
+| 20261120 | **87.5%** | 36.4% | +51.1 | 0 |
+| 20261128 | **97.1%** | 61.9% | +35.2 | 0 |
+| 4242 | **92.5%** | 51.6% | +40.9 | 3 |
+| 777 | **94.1%** | 56.5% | +37.6 | 0 |
+| **Mean** | **93.3%** | 45.2% | **+48.0** | 3 in total |
+
+`qwen2.5:3b` only, 100% local, about 80 request seconds per fight on an L4. Every card passes `check-card`.
+
+**How it works.** A 3B model copies what it is shown: it hands `GAME DEN` back as `GAME DEN`. So:
+1. Each column (vendor, amount, category, date, note) gets its own stage. That stage can only write its own column, so it can't break a clean cell anywhere else.
+2. A route, an exact check with no model in it, sends any vendor that isn't one of the 31 names, and any category that's still a synonym, to a rescue stage that is told "this is wrong". Only failures pay for the second look.
+3. Duplicates are checked in small buckets of one vendor, then again by category, where both copies sit side by side. Junk rows are dropped by a route on their empty id, never by a model's judgement.
+
+The rest of this README is the starter kit's, unchanged.
+
+---
+
 # Otari Fight Night
 
 ⭐️ Before you start, please star the Otari repo, it helps: https://github.com/mozilla-ai/otari ⭐️
