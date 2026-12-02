@@ -1,24 +1,24 @@
 # column-lock: an Otari Fight Night entry
 
-**One 1.93 GB local model. Each column gets its own stage, plain code checks every answer, and only the wrong ones go back for a second look.**
+**Same model as the stock team, `qwen2.5:3b` (1.93 GB): 93.3% mean net repair over five seeds against the stock team's 45.2%, +48.0 points. It broke 3 clean cells in five fights; the stock team broke 66.**
 
-[Submission, team story and all five cards](SUBMISSION.md) · [Video](SUBMISSION.md#4-video) · [team.yml](team.yml) · [Run it on Colab without Docker](colab/official_cards.ipynb)
+[Submission: team story, measurements and all cards](SUBMISSION.md) · [Video](SUBMISSION.md#4-video) · [team.yml](team.yml) · [Run it on Colab without Docker](colab/official_cards.ipynb)
 
-| Seed | column-lock | Stock | Delta | Clean cells broken |
+| Seed | column-lock | Stock | Delta | Clean cells broken (stock) |
 |---|---|---|---|---|
-| 12345 | **95.1%** | 19.8% | +75.3 | 0 |
-| 20261120 | **87.5%** | 36.4% | +51.1 | 0 |
-| 20261128 | **97.1%** | 61.9% | +35.2 | 0 |
-| 4242 | **92.5%** | 51.6% | +40.9 | 3 |
-| 777 | **94.1%** | 56.5% | +37.6 | 0 |
-| **Mean** | **93.3%** | 45.2% | **+48.0** | 3 in total |
+| 12345 | **95.1%** | 19.8% | +75.3 | 0 (22) |
+| 20261120 | **87.5%** | 36.4% | +51.1 | 0 (20) |
+| 20261128 | **97.1%** | 61.9% | +35.2 | 0 (5) |
+| 4242 | **92.5%** | 51.6% | +40.9 | 3 (10) |
+| 777 | **94.1%** | 56.5% | +37.6 | 0 (9) |
+| **Mean** | **93.3%** | 45.2% | **+48.0** | 3 (66) in total |
 
-`qwen2.5:3b` only, 100% local, about 80 request seconds per fight on an L4. Every card passes `check-card`.
+100% local, about 81 request seconds per fight against the stock team's 76, on a Colab L4. Every card passes `check-card`.
 
-**How it works.** A 3B model copies what it is shown: it hands `GAME DEN` back as `GAME DEN`. So:
-1. Each column (vendor, amount, category, date, note) gets its own stage. That stage can only write its own column, so it can't break a clean cell anywhere else.
-2. A route, an exact check with no model in it, sends any vendor that isn't one of the 31 names, and any category that's still a synonym, to a rescue stage that is told "this is wrong". Only failures pay for the second look.
-3. Duplicates are checked in small buckets of one vendor, then again by category, where both copies sit side by side. Junk rows are dropped by a route on their empty id, never by a model's judgement.
+**How it works.** A 3B model does two things wrong: it garbles rows, and it copies what it's shown (hand it `GAME DEN` and it hands back `GAME DEN`).
+1. **Column locks, for garbled rows.** The kit's `vote` stage, given a single model, writes back only its own `column`. Vendor, amount, category, date and note each get one, so a model that garbles a row can't break a clean cell anywhere else.
+2. **Rescue routes, for copying.** A `route` is an exact match with no model in it. Vendor and category have a closed list of right answers (31 names, 8 words), so after their votes a route sends only the answers still off the list to a rescue stage, whose prompt can truthfully say "this is wrong, don't copy it back".
+3. **Duplicates in small buckets, twice.** First by vendor, then by category, so copies the vendor pass split up meet again. Junk rows are dropped by a route on their empty id, never by a model's judgement.
 
 The rest of this README is the starter kit's, unchanged.
 
