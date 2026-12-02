@@ -309,7 +309,7 @@ Windows 11 doesn't support Docker, so I had to run on a fresh Colab runtime. On 
 
 **What did you look for in Otari (dashboard, logs, config) and not find?**
 
-I saw the dashboard for the previous hackathon. I primarily looked at usage, spend caps (not sure if I found it, ngl) and billing.
+I saw the dashboard for the previous hackathon. I primarily looked at usage, spend caps and billing.
 
 **Would you put Otari in front of your own local models after this? Why or why not?**
 
