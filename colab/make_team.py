@@ -1,5 +1,8 @@
-"""Writes team.yml. The team has 51 stages, most of them one small duplicate check per vendor or per
-category, so it is generated rather than hand-written. Run from the repo root: python colab/make_team.py
+"""Writes team.yml, plus two ablation team files under teams/ablations/.
+
+The team has 52 stages, most of them one small duplicate check per vendor or per category, so it is
+generated rather than hand-written. The output is still only YAML and prompts: the referee reads
+team.yml and nothing else from this script. Run from the repo root: python colab/make_team.py
 
 Everything this script knows about the data comes from fightnight/corrupt.py, which the rules allow
 in prompts and team files: the 31 vendors, the 8 categories and the category synonyms.
@@ -39,46 +42,57 @@ HEADER = """# column-lock: one small model, one job per stage, no stage can touc
 """
 
 
-def vote(stage, column, prompt, batch=8):
-    return (f"  - name: {stage}\n    type: vote\n    models: [{MODEL}]\n    column: {column}\n"
-            f"    batch: {batch}\n    prompt: prompts/{prompt}.md\n")
+def team(prefix: str = "", rescue: bool = True, dups2: bool = True, name: str = "column-lock", note: str = "") -> str:
+    def vote(stage, column, prompt, batch=8):
+        return (f"  - name: {stage}\n    type: vote\n    models: [{MODEL}]\n    column: {column}\n"
+                f"    batch: {batch}\n    prompt: {prefix}prompts/{prompt}.md\n")
 
+    def mapstage(stage, prompt, batch):
+        return f"  - name: {stage}\n    type: map\n    model: {MODEL}\n    batch: {batch}\n    prompt: {prefix}prompts/{prompt}.md\n"
 
-def mapstage(stage, prompt, batch):
-    return f"  - name: {stage}\n    type: map\n    model: {MODEL}\n    batch: {batch}\n    prompt: prompts/{prompt}.md\n"
+    def slug(v):
+        return v.lower().replace(" ", "_")
 
-
-def slug(v):
-    return v.lower().replace(" ", "_")
-
-
-def team() -> str:
-    out = [HEADER, "name: column-lock\nstages:\n"]
+    out = [HEADER + note, f"name: {name}\nstages:\n"]
     out.append('  - name: route_junk\n    type: route\n    by: id\n    to:\n      "": junk\n\n')
     out.append(mapstage("junk", "junk", 10) + "\n")
     out.append(vote("vendor", "vendor", "vendor", 5) + "\n")
     out.append("  - name: route_vendor\n    type: route\n    by: vendor\n    to:\n")
     out += [f'      "{v}": dups_{slug(v)}\n' for v in VENDORS]
-    out.append('      "*": vendor_rescue\n\n')
+    out.append('      "*": vendor_rescue\n\n' if rescue else '      "*": dups_other\n\n')
     out.append(vote("amount", "amount", "amount", 5) + "\n")
     out.append(vote("category", "category", "category.lookup") + "\n")
-    out.append("  - name: route_category\n    type: route\n    by: category\n    to:\n")
-    out += [f'      "{c}": category_rescue\n' for c in NOT_CLEAN]
-    out.append("\n")
-    out.append("  - name: route_dups_by_category\n    type: route\n    by: category\n    to:\n")
-    out += [f'      "{c}": dups2_{c}\n' for c in CATEGORIES]
-    out.append('      "*": dups2_other\n\n')
+    if rescue:
+        out.append("  - name: route_category\n    type: route\n    by: category\n    to:\n")
+        out += [f'      "{c}": category_rescue\n' for c in NOT_CLEAN]
+        out.append("\n")
+    if dups2:
+        out.append("  - name: route_dups_by_category\n    type: route\n    by: category\n    to:\n")
+        out += [f'      "{c}": dups2_{c}\n' for c in CATEGORIES]
+        out.append('      "*": dups2_other\n\n')
     out.append(vote("date", "date", "date", 5) + "\n")
     out.append(vote("note", "note", "note") + "\n")
     out.append("  # second looks, run by the routes above in their place in the flow\n")
-    out.append(mapstage("vendor_rescue", "vendor_rescue", 10))
-    out.append(vote("category_rescue", "category", "category_rescue"))
+    if rescue:
+        out.append(mapstage("vendor_rescue", "vendor_rescue", 10))
+        out.append(vote("category_rescue", "category", "category_rescue"))
+    else:
+        out.append(mapstage("dups_other", "dedup", 20))
     out.append("  # duplicate checks: one per vendor bucket, then one per category bucket\n")
     out += [mapstage(f"dups_{slug(v)}", "dedup", 20) for v in VENDORS]
-    out += [mapstage(f"dups2_{c}", "dedup_category", 20) for c in CATEGORIES + ["other"]]
+    if dups2:
+        out += [mapstage(f"dups2_{c}", "dedup_category", 20) for c in CATEGORIES + ["other"]]
     return "".join(out)
 
 
 if __name__ == "__main__":
     Path("team.yml").write_text(team(), newline="\n")
-    print("wrote team.yml")
+    # Ablations: the submitted team with one idea taken out, to show on fight cards what each idea does.
+    abl = Path("teams/ablations")
+    abl.mkdir(parents=True, exist_ok=True)
+    (abl / "no-rescue.yml").write_text(team("../../", rescue=False, name="column-lock-no-rescue", note=(
+        "#\n# ABLATION, not the entry: the submitted team without vendor_rescue and category_rescue. A vendor\n"
+        "# that matches none of the 31 names goes to a plain duplicate check instead.\n")), newline="\n")
+    (abl / "no-category-dups.yml").write_text(team("../../", dups2=False, name="column-lock-no-category-dups", note=(
+        "#\n# ABLATION, not the entry: the submitted team without the second duplicate pass by category.\n")), newline="\n")
+    print("wrote team.yml, teams/ablations/no-rescue.yml, teams/ablations/no-category-dups.yml")
